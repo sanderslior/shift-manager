@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Shift Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1>Office Shift Manager</h1>
+        <p class="subtitle" id="current-datetime"></p>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="board" role="tab">Live Board</button>
+        <button class="tab" data-tab="schedule" role="tab">Schedule</button>
+        <button class="tab" data-tab="fill" role="tab">Fill Block</button>
+        <button class="tab" data-tab="assign" role="tab">Assign</button>
+        <button class="tab" data-tab="fairness" role="tab">Fairness</button>
+        <button class="tab" data-tab="manage" role="tab">Manage</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="panel-board" class="panel active" role="tabpanel">
+      <div class="panel-header">
+        <h2>Who's on shift right now</h2>
+        <button class="btn btn-ghost" id="refresh-board">Refresh</button>
+      </div>
+      <div id="live-board" class="live-board"></div>
+      <div class="section-divider">
+        <h3>Everyone else</h3>
+        <div id="off-duty" class="chip-row"></div>
+      </div>
+    </section>
+
+    <section id="panel-schedule" class="panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <h2>Today's schedule</h2>
+        <div class="inline-controls">
+          <label>
+            Date
+            <input type="date" id="schedule-date" />
+          </label>
+        </div>
+      </div>
+      <div id="schedule-list" class="schedule-list"></div>
+    </section>
+
+    <section id="panel-fill" class="panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <h2>Fill a shift block</h2>
+        <p class="hint">Auto-assign workers across a time block (e.g. Shin Gimel 06:00–18:00). Uses 4-hour shifts when possible, shorter ones when needed, with 4 hours rest after each 4-hour shift.</p>
+      </div>
+      <form id="fill-form" class="card form-card">
+        <div class="form-grid">
+          <label>
+            Shift block
+            <select id="fill-block" required></select>
+          </label>
+          <label>
+            Shift role
+            <select id="fill-shift-type" required></select>
+          </label>
+          <label>
+            Date
+            <input type="date" id="fill-date" required />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="fill-preview">Preview</button>
+          <button type="submit" class="btn btn-primary">Apply to schedule</button>
+        </div>
+      </form>
+      <div id="fill-preview-area" class="fill-preview-area" hidden>
+        <h3>Preview</h3>
+        <div id="fill-preview-list" class="schedule-list"></div>
+        <p id="fill-preview-summary" class="hint"></p>
+      </div>
+    </section>
+
+    <section id="panel-assign" class="panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <h2>Assign a shift</h2>
+      </div>
+      <form id="assign-form" class="card form-card">
+        <div class="form-grid">
+          <label>
+            Worker
+            <select id="assign-worker" required></select>
+          </label>
+          <label>
+            Shift
+            <select id="assign-shift" required></select>
+          </label>
+          <label>
+            Date
+            <input type="date" id="assign-date" required />
+          </label>
+          <label>
+            Start time
+            <input type="time" id="assign-start" required />
+          </label>
+          <label>
+            Duration (hours)
+            <select id="assign-duration" required>
+              <option value="1">1 hour</option>
+              <option value="2">2 hours</option>
+              <option value="3">3 hours</option>
+              <option value="4" selected>4 hours</option>
+            </select>
+          </label>
+        </div>
+        <div id="fair-suggestion" class="fair-suggestion"></div>
+        <div id="rest-warning" class="rest-warning" hidden></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Assign shift</button>
+          <button type="button" class="btn btn-secondary" id="suggest-fair">Suggest fairest person</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-fairness" class="panel" role="tabpanel" hidden>
+      <div class="panel-header">
+        <h2>Fairness overview</h2>
+        <p class="hint">Hours logged per person across all shifts. Lower totals = due for more shifts.</p>
+      </div>
+      <div id="fairness-table" class="fairness-table"></div>
+      <div class="section-divider">
+        <h3>By shift type</h3>
+        <div id="fairness-by-shift" class="fairness-by-shift"></div>
+      </div>
+    </section>
+
+    <section id="panel-manage" class="panel" role="tabpanel" hidden>
+      <div class="manage-grid">
+        <div class="card">
+          <h2>Workers</h2>
+          <ul id="worker-list" class="manage-list"></ul>
+          <form id="add-worker-form" class="inline-form">
+            <input type="text" id="new-worker-name" placeholder="New worker name" required />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Shift types</h2>
+          <ul id="shift-list" class="manage-list"></ul>
+          <form id="add-shift-form" class="inline-form">
+            <input type="text" id="new-shift-name" placeholder="New shift name" required />
+            <input type="color" id="new-shift-color" value="#6366f1" title="Color" />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </form>
+        </div>
+        <div class="card card-wide">
+          <h2>Shift blocks</h2>
+          <p class="hint card-hint">Named time windows for bulk scheduling (e.g. Shin Gimel 06:00–18:00).</p>
+          <ul id="block-list" class="manage-list"></ul>
+          <form id="add-block-form" class="inline-form">
+            <input type="text" id="new-block-name" placeholder="Block name" required />
+            <input type="time" id="new-block-start" value="06:00" required title="Start" />
+            <input type="time" id="new-block-end" value="18:00" required title="End" />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
